@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking Dyno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, competitive, sober
+   IDEA the classification sheet pinned on the dyno room wall
+   PICTURE the table itself: huge position numerals, power bars, podium rows larger
+   COLOUR white / graphite night, ink, cobalt accent, podium metals as thin marks
+   TYPE Archivo expanded 800 for numerals and titles + Archivo text
+   LAYOUT title and filters across the top, full-width sheet below; phone: stacked rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111317);--ink:light-dark(#0d0f12,#eef0f3);--mut:light-dark(#5b616b,#9aa1ad);--line:light-dark(#e3e5e9,#262a31);--soft:light-dark(#f3f4f6,#191c21);--acc:light-dark(#2438e8,#7d8cff);--ouro:#c9a227;--prata:#9aa3ad;--bronze:#b06d3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hd{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;border-top:6px solid var(--ink);padding-top:18px}
+h1{font:800 clamp(36px,5.5vw,52px)/1.05 Archivo,sans-serif;font-stretch:118%;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.meta{color:var(--mut);font-size:15px;text-align:right}
+.meta b{color:var(--ink);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:22px}
+input[type=search]{font:16px Archivo,sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(100%,260px)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 14px Archivo,sans-serif;min-height:42px;padding:6px 14px;border:0;background:none;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lab{font-size:13px;color:var(--mut);margin-right:-6px}
+.sheet{margin-top:22px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.n,td.n{text-align:right}
+tr.r{cursor:pointer}
+tr.r:hover td{background:var(--soft)}
+.pos{font:800 30px/1 Archivo,sans-serif;font-stretch:118%;width:64px;font-variant-numeric:tabular-nums}
+tr.p1 .pos,tr.p2 .pos,tr.p3 .pos{font-size:44px}
+.p1 .pos{color:var(--ouro)}.p2 .pos{color:var(--prata)}.p3 .pos{color:var(--bronze)}
+.car{min-width:11em}
+.car b{display:block;font-weight:700;font-size:17px}
+tr.p1 .car b,tr.p2 .car b,tr.p3 .car b{font-size:20px}
+.car span{color:var(--mut);font-size:14px}
+.cat{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.cv{display:grid;grid-template-columns:minmax(60px,1fr) auto;gap:12px;align-items:center;min-width:220px}
+.bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.big{font:800 24px Archivo,sans-serif;font-stretch:112%;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.big small{font:600 13px Archivo,sans-serif;color:var(--mut);margin-left:3px}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dt{color:var(--mut);font-size:14px;white-space:nowrap}
+tr.det td{background:var(--soft);padding:18px 16px}
+.dg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Archivo,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--soft);stroke-width:4px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.facts div{background:var(--bg);border-radius:8px;padding:8px 12px}
+.facts span{display:block;font-size:13px;color:var(--mut)}
+.facts b{font-size:18px;overflow-wrap:anywhere}
+.hist{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.lg{font-size:13px;color:var(--mut);display:flex;gap:16px;margin-bottom:4px}
+.lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--acc)}
+.lg i.d{background:none;border-top:2px dashed var(--ink)}
+.empty{padding:48px 0;text-align:center;color:var(--mut)}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:28px;padding-top:14px;display:grid;gap:6px}
+@media(max-width:760px){.dg{grid-template-columns:minmax(0,1fr)}.cv{min-width:0}.cv .bar{display:none}.hide-s{display:none}}
+@media(max-width:600px){.meta{text-align:left}thead{display:none}tr.r{display:grid;grid-template-columns:52px minmax(0,1fr) auto;column-gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}tr.r td{border:0;padding:2px 0}tr.r td.pos{grid-row:span 3;align-self:center}tr.r td.c-cv{grid-column:3;grid-row:1/3;align-self:center}tr.r td.kg,tr.r td.cat-td{grid-column:2}tr.r td.kg{font-size:14px;color:var(--mut);text-align:left}tr.det{display:block}tr.det td{display:block}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <div class="hd">
+    <h1 id="ttl">Ranking Dyno</h1>
+    <div class="meta" id="meta">Carregando puxadas…</div>
+  </div>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Buscar carro ou dono" aria-label="Buscar carro ou dono">
+    <div class="seg" id="cats" role="group" aria-label="Categoria"></div>
+    <div class="seg" id="nrm" role="group" aria-label="Norma de correção"></div>
+    <div class="seg" id="modo" role="group" aria-label="O que mostrar"></div>
+  </div>
+  <div class="sheet">
+    <table>
+      <thead><tr><th>Pos.</th><th>Carro</th><th class="hide-s">Categoria</th><th class="n">Potência na roda</th><th class="n">Torque</th><th class="n hide-s">Picos (rpm)</th><th class="hide-s">Data</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden></div>
+  </div>
+  <div class="foot">
+    <div>Potência e torque medidos na roda pelo dinamômetro de rolo. Toque numa linha para ver a curva da puxada.</div>
+    <div>Correção SAE J1349 e DIN 70020 calculada com a pressão, a temperatura e a umidade registradas em cada puxada. “Sem correção” é o valor bruto do rolo.</div>
+  </div>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=n=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f0=n=>Math.round(n).toLocaleString('pt-BR');
+const NORMAS=[['SAE','SAE J1349'],['DIN','DIN 70020'],['Sem','Sem correção']];
+const MODOS=[['melhor','Melhor de cada carro'],['todas','Todas as puxadas']];
+const st={norma:'SAE',modo:'melhor',cat:'Todas',q:'',aberto:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem('rankdyno')||'{}'),{aberto:null,q:''})}catch(e){}
+let dados=[];
+const K=p=>{const kpa=p.kpa,t=p.temp,um=p.umidade;if(st.norma==='Sem'||!kpa)return 1;const T=t+273.15;
+  if(st.norma==='DIN')return 1013/(kpa*10)*Math.sqrt(T/293);
+  const pd=kpa-.61078*Math.exp(17.27*t/(t+237.3))*um/100;return 1.18*(99/pd)*Math.sqrt(T/298)-.18};
+const CV=p=>p.cv*K(p),KG=p=>p.kgfm*K(p);
+const chave=p=>(p.carro+'|'+p.dono).trim().toLowerCase();
+const dataNum=s=>{const m=/(\d+)\/(\d+)\/(\d+)\s*-\s*(\d+):(\d+)/.exec(s||'');return m?new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]).getTime():0};
+function lista(){
+  let L=dados;
+  if(st.modo==='melhor'){const g=new Map();for(const p of L){const k=chave(p),o=g.get(k);if(!o)g.set(k,{...p,n:1,todas:[p]});else{o.todas.push(p);o.n++;if(CV(p)>CV(o))g.set(k,{...p,n:o.n,todas:o.todas})}}L=[...g.values()]}
+  else L=L.map(p=>({...p,n:1,todas:dados.filter(x=>chave(x)===chave(p))}));
+  L.sort((a,b)=>CV(b)-CV(a));L.forEach((p,i)=>p.pos=i+1);
+  const q=st.q.trim().toLowerCase();
+  return L.filter(p=>(st.cat==='Todas'||p.categoria===st.cat)&&(!q||(p.carro+' '+p.dono).toLowerCase().includes(q)));
+}
+function seg(el,opts,cur,key){el.innerHTML=opts.map(([k,t])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===cur}">${esc(t)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.k;salvar();render()}}
+function salvar(){try{localStorage.setItem('rankdyno',JSON.stringify({norma:st.norma,modo:st.modo,cat:st.cat}))}catch(e){}}
+function render(){
+  const cats=['Todas',...[...new Set(dados.map(p=>p.categoria))].sort()];if(!cats.includes(st.cat))st.cat='Todas';
+  seg($('cats'),cats.map(c=>[c,c]),st.cat,'cat');seg($('nrm'),NORMAS,st.norma,'norma');seg($('modo'),MODOS,st.modo,'modo');
+  const L=lista(),mx=Math.max(1,...L.map(CV));
+  $('tb').innerHTML=L.map(p=>{const o=st.aberto===p.id;return`<tr class="r p${p.pos}" tabindex="0" data-id="${p.id}" aria-expanded="${o}">
+    <td class="pos">${p.pos}</td>
+    <td class="car"><b>${esc(p.carro)}</b><span>${esc(p.dono||'dono não informado')}${p.n>1?' · '+p.n+' puxadas':''}</span></td>
+    <td class="hide-s cat-td"><span class="cat">${esc(p.categoria)}</span></td>
+    <td class="n c-cv"><div class="cv"><div class="bar"><i style="width:${(CV(p)/mx*100).toFixed(1)}%"></i></div><span class="big">${f1(CV(p))}<small>cv</small></span></div></td>
+    <td class="n num kg">${f1(KG(p))} kgfm</td>
+    <td class="n num hide-s">${f0(p.rpm_cv)} / ${f0(p.rpm_kgfm)}</td>
+    <td class="dt hide-s">${esc((p.data_teste||'').split(' - ')[0])}</td></tr>`+(o?det(p):'')}).join('');
+  const e=$('empty');e.hidden=L.length>0;
+  e.textContent=dados.length?'Nenhum carro com esse filtro.':'Nenhuma puxada publicada ainda. Assim que o dyno salvar a primeira, ela aparece aqui.';
+  if(st.aberto!=null){const s=document.querySelector('#tb svg');if(s){const p=L.find(x=>x.id===st.aberto);curva(s,p)}}
+}
+function det(p){const outras=p.todas.filter(x=>x.id!==p.id).sort((a,b)=>dataNum(b.data_teste)-dataNum(a.data_teste));
+  return`<tr class="det"><td colspan="7"><div class="dg"><div><div class="lg"><span><i></i>Potência (cv)</span><span><i class="d"></i>Torque (kgfm)</span></div><div class="fig"><svg role="img" aria-label="Curva de potência e torque"></svg></div></div>
+  <div class="facts">
+   <div><span>Pico de potência</span><b>${f1(CV(p))} cv</b> a ${f0(p.rpm_cv)} rpm</div>
+   <div><span>Pico de torque</span><b>${f1(KG(p))} kgfm</b> a ${f0(p.rpm_kgfm)} rpm</div>
+   <div><span>Faixa útil (torque ≥ 90%)</span><b>${f0(p.faixa_util)} rpm</b></div>
+   <div><span>Velocidade no rolo</span><b>${f0(p.vmax_kmh)} km/h</b></div>
+   <div><span>Condições do ar</span><b>${f0(p.kpa)} kPa · ${f1(p.temp)} °C · ${f0(p.umidade)}%</b></div>
+   <div><span>${p.cilindrada?'Potência por litro':'Puxada em'}</span><b>${p.cilindrada?f0(CV(p)/p.cilindrada)+' cv/L':esc(p.data_teste)}</b></div>
+   ${outras.length?`<div class="hist">Outras puxadas deste carro: ${outras.map(x=>`${esc((x.data_teste||'').split(' - ')[0])} — ${f1(CV(x))} cv`).join(' · ')}</div>`:''}
+  </div></div></td></tr>`}
+function curva(s,p){const W=s.clientWidth,H=s.clientHeight;if(!W||!p||!p.curva.length)return;const k=K(p),c=p.curva;
+  const x0=c[0][0],x1=c[c.length-1][0],mc=Math.ceil(Math.max(...c.map(q=>q[1]*k))*1.12/25)*25,mk=Math.ceil(Math.max(...c.map(q=>q[2]*k))*1.25/5)*5;
+  const L=40,R=W-44,T=10,B=H-26,X=r=>L+(r-x0)/(x1-x0||1)*(R-L);
+  const ln=(i,m)=>c.map((q,j)=>(j?'L':'M')+X(q[0]).toFixed(1)+','+(B-q[i]*k/m*(B-T)).toFixed(1)).join('');
+  const step=W<520?2000:1000,gx=[];for(let r=Math.ceil(x0/step)*step;r<=x1;r+=step)gx.push(r);
+  s.innerHTML=[0,.5,1].map(f=>`<line x1="${L}" x2="${R}" y1="${B-f*(B-T)}" y2="${B-f*(B-T)}" stroke="var(--line)"/><text x="${L-6}" y="${B-f*(B-T)+4}" text-anchor="end">${f0(f*mc)}</text><text x="${R+6}" y="${B-f*(B-T)+4}">${f0(f*mk)}</text>`).join('')+
+   gx.map(r=>`<text x="${X(r)}" y="${H-6}" text-anchor="middle">${W<520?r/1000+'k':f0(r)}</text>`).join('')+
+   `<path d="${ln(2,mk)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><path d="${ln(1,mc)}" fill="none" stroke="var(--acc)" stroke-width="3"/>`}
+function abrir(id){st.aberto=st.aberto===id?null:id;render()}
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr.r');if(r)abrir(+r.dataset.id)});
+$('tb').addEventListener('keydown',e=>{const r=e.target.closest('tr.r');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abrir(+r.dataset.id);requestAnimationFrame(()=>document.querySelector(`tr.r[data-id="${r.dataset.id}"]`)?.focus())}});
+$('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+const ro=new ResizeObserver(()=>{if(st.aberto!=null)render()});ro.observe($('tb'));
+async function carregar(){
+  try{const r=await fetch('dados/ranking.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();
+    dados=j.puxadas;$('ttl').textContent=j.nome||'Ranking Dyno';document.title=j.nome||'Ranking Dyno';
+    const ult=[...dados].sort((a,b)=>dataNum(b.data_teste)-dataNum(a.data_teste))[0];
+    $('meta').innerHTML=`<b>${new Set(dados.map(chave)).size}</b> carros · <b>${dados.length}</b> puxadas`+(ult?`<br>Última: ${esc(ult.carro)}, ${esc(ult.data_teste)}`:'');
+    render()}
+  catch(e){$('meta').textContent='Não consegui carregar o ranking. Tentando de novo…'}
+}
+carregar();setInterval(carregar,30000);
+}
+</script>
+</body>
+</html>
