@@ -62,6 +62,7 @@ svg text{font:13px Archivo,sans-serif;fill:var(--mut);paint-order:stroke;stroke:
 .facts div{background:var(--bg);border-radius:8px;padding:8px 12px}
 .facts span{display:block;font-size:13px;color:var(--mut)}
 .facts b{font-size:18px;overflow-wrap:anywhere}
+.aviso{color:light-dark(#b45309,#fbbf24)}
 .hist{grid-column:1/-1;font-size:14px;color:var(--mut)}
 .lg{font-size:13px;color:var(--mut);display:flex;gap:16px;margin-bottom:4px}
 .lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--acc)}
@@ -148,6 +149,10 @@ function det(p){const outras=p.todas.filter(x=>x.id!==p.id).sort((a,b)=>dataNum(
    <div><span>Velocidade no rolo</span><b>${f0(p.vmax_kmh)} km/h</b></div>
    <div><span>Condições do ar</span><b>${f0(p.kpa)} kPa · ${f1(p.temp)} °C · ${f0(p.umidade)}%</b></div>
    <div><span>${p.cilindrada?'Potência por litro':'Puxada em'}</span><b>${p.cilindrada?f0(CV(p)/p.cilindrada)+' cv/L':esc(p.data_teste)}</b></div>
+   ${p.trecho?`<div><span>Tempo da puxada no rolo</span><b>${f1(p.trecho.tempo_s)} s</b> de ${f0(p.trecho.kmh_ini)} a ${f0(p.trecho.kmh_fim)} km/h</div>
+   <div><span>Força máxima no rolo</span><b>${f0(p.trecho.forca_max_kgf)} kgf</b></div>`:''}
+   ${p.relacao?`<div class="hist">Relação RPM × velocidade usada: ${f1(p.relacao)}. O dyno calcula o rpm (e o torque) com ela; a potência não depende dela.</div>`:''}
+   ${(p.avisos||[]).length?`<div class="hist aviso">⚠ ${p.avisos.map(esc).join(' · ')}</div>`:''}
    ${outras.length?`<div class="hist">Outras puxadas deste carro: ${outras.map(x=>`${esc((x.data_teste||'').split(' - ')[0])} — ${f1(CV(x))} cv`).join(' · ')}</div>`:''}
   </div></div></td></tr>`}
 function curva(s,p){const W=s.clientWidth,H=s.clientHeight;if(!W||!p||!p.curva.length)return;const k=K(p),c=p.curva;
