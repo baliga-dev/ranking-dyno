@@ -65,7 +65,7 @@ svg text{font:13px Archivo,sans-serif;fill:var(--mut);paint-order:stroke;stroke:
 .hist{grid-column:1/-1;font-size:14px;color:var(--mut)}
 .lg{font-size:13px;color:var(--mut);display:flex;gap:16px;margin-bottom:4px}
 .lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--acc)}
-.lg i.d{background:none;border-top:2px dashed var(--ink)}
+.lg i.d{opacity:.5;height:2px}
 .empty{padding:48px 0;text-align:center;color:var(--mut)}
 .foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:28px;padding-top:14px;display:grid;gap:6px}
 @media(max-width:760px){.dg{grid-template-columns:minmax(0,1fr)}.cv{min-width:0}.cv .bar{display:none}.hide-s{display:none}}
@@ -151,13 +151,30 @@ function det(p){const outras=p.todas.filter(x=>x.id!==p.id).sort((a,b)=>dataNum(
    ${outras.length?`<div class="hist">Outras puxadas deste carro: ${outras.map(x=>`${esc((x.data_teste||'').split(' - ')[0])} — ${f1(CV(x))} cv`).join(' · ')}</div>`:''}
   </div></div></td></tr>`}
 function curva(s,p){const W=s.clientWidth,H=s.clientHeight;if(!W||!p||!p.curva.length)return;const k=K(p),c=p.curva;
-  const x0=c[0][0],x1=c[c.length-1][0],mc=Math.ceil(Math.max(...c.map(q=>q[1]*k))*1.12/25)*25,mk=Math.ceil(Math.max(...c.map(q=>q[2]*k))*1.25/5)*5;
-  const L=40,R=W-44,T=10,B=H-26,X=r=>L+(r-x0)/(x1-x0||1)*(R-L);
-  const ln=(i,m)=>c.map((q,j)=>(j?'L':'M')+X(q[0]).toFixed(1)+','+(B-q[i]*k/m*(B-T)).toFixed(1)).join('');
-  const step=W<520?2000:1000,gx=[];for(let r=Math.ceil(x0/step)*step;r<=x1;r+=step)gx.push(r);
-  s.innerHTML=[0,.5,1].map(f=>`<line x1="${L}" x2="${R}" y1="${B-f*(B-T)}" y2="${B-f*(B-T)}" stroke="var(--line)"/><text x="${L-6}" y="${B-f*(B-T)+4}" text-anchor="end">${f0(f*mc)}</text><text x="${R+6}" y="${B-f*(B-T)+4}">${f0(f*mk)}</text>`).join('')+
-   gx.map(r=>`<text x="${X(r)}" y="${H-6}" text-anchor="middle">${W<520?r/1000+'k':f0(r)}</text>`).join('')+
-   `<path d="${ln(2,mk)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><path d="${ln(1,mc)}" fill="none" stroke="var(--acc)" stroke-width="3"/>`}
+  const x0=Math.floor(c[0][0]/250)*250,x1=Math.ceil(c[c.length-1][0]/250)*250;
+  const pc=Math.max(...c.map(q=>q[1]*k)),pk=Math.max(...c.map(q=>q[2]*k));
+  const mc=Math.ceil(pc*1.1/50)*50,mk=Math.ceil(pk*1.1/10)*10,N=5;
+  const L=40,R=W-40,T=12,B=H-26,X=r=>L+(r-x0)/(x1-x0||1)*(R-L),Yc=v=>B-v/mc*(B-T),Yk=v=>B-v/mk*(B-T);
+  const ln=(i,Y)=>c.map((q,j)=>(j?'L':'M')+X(q[0]).toFixed(1)+','+Y(q[i]*k).toFixed(1)).join('');
+  const step=W<520?1000:500,gx=[];for(let r=Math.ceil(x0/step)*step;r<=x1;r+=step)gx.push(r);
+  const ic=c.findIndex(q=>q[1]*k===pc),ik=c.findIndex(q=>q[2]*k===pk);
+  const dot=(r,y)=>`<circle cx="${X(r).toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--soft)" stroke="var(--acc)" stroke-width="2"/>`;
+  s.innerHTML=
+   Array.from({length:N+1},(_,n)=>{const y=B-n/N*(B-T);return`<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--mut)" stroke-opacity=".45" stroke-dasharray="1 4"/><text x="${L-6}" y="${y+4}" text-anchor="end">${f0(n/N*mc)}</text><text x="${R+6}" y="${y+4}">${f0(n/N*mk)}</text>`}).join('')+
+   gx.map(r=>`<line x1="${X(r)}" x2="${X(r)}" y1="${T}" y2="${B}" stroke="var(--mut)" stroke-opacity=".45" stroke-dasharray="1 4"/><text x="${X(r)}" y="${H-6}" text-anchor="middle">${W<520?r/1000+'k':f0(r)}</text>`).join('')+
+   `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--ink)"/><line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="var(--ink)"/><line x1="${R}" x2="${R}" y1="${T}" y2="${B}" stroke="var(--ink)"/>`+
+   `<path d="${ln(2,Yk)}" fill="none" stroke="var(--acc)" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
+   `<path d="${ln(1,Yc)}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
+   dot(c[ic][0],Yc(pc))+dot(c[ik][0],Yk(pk))+
+   `<g class="cur" visibility="hidden"><line y1="${T}" y2="${B}" stroke="var(--ink)" stroke-width="1"/><circle r="3.5" fill="var(--acc)"/><circle r="3.5" fill="var(--acc)" fill-opacity=".5"/><text class="t1" y="${T+14}"></text><text class="t2" y="${T+30}"></text><text class="t3" y="${T+46}"></text></g>`+
+   `<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="transparent" style="cursor:crosshair"/>`;
+  const g=s.querySelector('.cur'),[cl,cc,ck]=g.children,t=[...g.querySelectorAll('text')];
+  const mover=e=>{const bx=s.getBoundingClientRect(),xr=x0+(e.clientX-bx.left-L)/(R-L)*(x1-x0);
+    let q=c[0];for(const z of c)if(Math.abs(z[0]-xr)<Math.abs(q[0]-xr))q=z;
+    const x=X(q[0]),esq=x>(L+R)/2;g.setAttribute('visibility','visible');
+    cl.setAttribute('x1',x);cl.setAttribute('x2',x);cc.setAttribute('cx',x);cc.setAttribute('cy',Yc(q[1]*k));ck.setAttribute('cx',x);ck.setAttribute('cy',Yk(q[2]*k));
+    [f0(q[0])+' rpm',f1(q[1]*k)+' cv',f1(q[2]*k)+' kgfm'].forEach((v,n)=>{t[n].textContent=v;t[n].setAttribute('x',esq?x-8:x+8);t[n].setAttribute('text-anchor',esq?'end':'start');t[n].style.fill=n?'var(--ink)':'var(--mut)';t[n].style.fontWeight=n?'700':'400'})};
+  const rc=s.lastElementChild;rc.addEventListener('pointermove',mover);rc.addEventListener('pointerdown',mover);rc.addEventListener('pointerleave',()=>g.setAttribute('visibility','hidden'))}
 function abrir(id){st.aberto=st.aberto===id?null:id;render()}
 $('tb').addEventListener('click',e=>{const r=e.target.closest('tr.r');if(r)abrir(+r.dataset.id)});
 $('tb').addEventListener('keydown',e=>{const r=e.target.closest('tr.r');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abrir(+r.dataset.id);requestAnimationFrame(()=>document.querySelector(`tr.r[data-id="${r.dataset.id}"]`)?.focus())}});
