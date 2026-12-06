@@ -165,7 +165,7 @@ function curva(s,p){const W=s.clientWidth,H=s.clientHeight;if(!W||!p||!p.curva.l
    `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--ink)"/><line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="var(--ink)"/><line x1="${R}" x2="${R}" y1="${T}" y2="${B}" stroke="var(--ink)"/>`+
    `<path d="${ln(2,Yk)}" fill="none" stroke="var(--acc)" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
    `<path d="${ln(1,Yc)}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
-   dot(c[ic][0],Yc(pc))+dot(c[ik][0],Yk(pk))+
+   dot(c[ic][0],Yc(pc))+dot(c[ik][0],Yk(pk))+`<text x="${X(c[ic][0]).toFixed(1)}" y="${(Yc(pc)-9).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);font-weight:700">${f1(pc)} cv</text><text x="${X(c[ik][0]).toFixed(1)}" y="${(Yk(pk)-9).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);opacity:.8;font-weight:700">${f1(pk)} kgfm</text>`+
    `<g class="cur" visibility="hidden"><line y1="${T}" y2="${B}" stroke="var(--ink)" stroke-width="1"/><circle r="3.5" fill="var(--acc)"/><circle r="3.5" fill="var(--acc)" fill-opacity=".5"/><text class="t1" y="${T+14}"></text><text class="t2" y="${T+30}"></text><text class="t3" y="${T+46}"></text></g>`+
    `<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="transparent" style="cursor:crosshair"/>`;
   const g=s.querySelector('.cur'),[cl,cc,ck]=g.children,t=[...g.querySelectorAll('text')];
