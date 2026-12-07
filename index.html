@@ -56,7 +56,7 @@ tr.p1 .car b,tr.p2 .car b,tr.p3 .car b{font-size:20px}
 .dt{color:var(--mut);font-size:14px;white-space:nowrap}
 tr.det td{background:var(--soft);padding:18px 16px}
 .dg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
-.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:260px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px Archivo,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--soft);stroke-width:4px}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
 .facts div{background:var(--bg);border-radius:8px;padding:8px 12px}
@@ -179,12 +179,12 @@ function curva(s,p){const W=s.clientWidth,H=s.clientHeight;if(!W||!p||!p.curva.l
     const x=X(q[0]),esq=x>(L+R)/2;g.setAttribute('visibility','visible');
     cl.setAttribute('x1',x);cl.setAttribute('x2',x);cc.setAttribute('cx',x);cc.setAttribute('cy',Yc(q[1]*k));ck.setAttribute('cx',x);ck.setAttribute('cy',Yk(q[2]*k));
     [f0(q[0])+' rpm',f1(q[1]*k)+' cv',f1(q[2]*k)+' kgfm'].forEach((v,n)=>{t[n].textContent=v;t[n].setAttribute('x',esq?x-8:x+8);t[n].setAttribute('text-anchor',esq?'end':'start');t[n].style.fill=n?'var(--ink)':'var(--mut)';t[n].style.fontWeight=n?'700':'400'})};
-  const rc=s.lastElementChild;rc.addEventListener('pointermove',mover);rc.addEventListener('pointerdown',mover);rc.addEventListener('pointerleave',()=>g.setAttribute('visibility','hidden'))}
+  const rc=s.lastElementChild;rc.addEventListener('pointermove',mover);rc.addEventListener('pointerdown',mover);rc.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')g.setAttribute('visibility','hidden')})}
 function abrir(id){st.aberto=st.aberto===id?null:id;render()}
 $('tb').addEventListener('click',e=>{const r=e.target.closest('tr.r');if(r)abrir(+r.dataset.id)});
 $('tb').addEventListener('keydown',e=>{const r=e.target.closest('tr.r');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abrir(+r.dataset.id);requestAnimationFrame(()=>document.querySelector(`tr.r[data-id="${r.dataset.id}"]`)?.focus())}});
 $('q').addEventListener('input',e=>{st.q=e.target.value;render()});
-const ro=new ResizeObserver(()=>{if(st.aberto!=null)render()});ro.observe($('tb'));
+let larg=0;const ro=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w===larg)return;larg=w;if(st.aberto!=null)render()});ro.observe($('tb'));
 async function carregar(){
   try{const r=await fetch('dados/ranking.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();
     dados=j.puxadas;$('ttl').textContent=j.nome||'Ranking Dyno';document.title=j.nome||'Ranking Dyno';
