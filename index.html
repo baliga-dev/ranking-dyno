@@ -108,9 +108,11 @@ const MODOS=[['melhor','Melhor de cada carro'],['todas','Todas as puxadas']];
 const st={norma:'SAE',modo:'melhor',cat:'Todas',q:'',aberto:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem('rankdyno')||'{}'),{aberto:null,q:''})}catch(e){}
 let dados=[];
+// Potência em wHP (1 HP = 745,7 W), a mesma unidade da tela do WinSSDino. O arquivo de dados guarda cv.
+const HP=735.49875/745.69987;
 const K=p=>{const kpa=p.kpa,t=p.temp,um=p.umidade;if(st.norma==='Sem'||!kpa)return 1;const T=t+273.15;
   if(st.norma==='DIN')return 1013/(kpa*10)*Math.sqrt(T/293);
-  const pd=kpa-.61078*Math.exp(17.27*t/(t+237.3))*um/100;return 1.18*(99/pd)*Math.sqrt(T/298)-.18};
+  const pd=kpa-.61078*Math.exp(17.27*t/(t+237.3))*um/100;return 1.176*(99/pd)*Math.sqrt(T/298)-.176};
 const CV=p=>p.cv*K(p),KG=p=>p.kgfm*K(p);
 const chave=p=>(p.carro+'|'+p.dono).trim().toLowerCase();
 const dataNum=s=>{const m=/(\d+)\/(\d+)\/(\d+)\s*-\s*(\d+):(\d+)/.exec(s||'');return m?new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]).getTime():0};
@@ -132,7 +134,7 @@ function render(){
     <td class="pos">${p.pos}</td>
     <td class="car"><b>${esc(p.carro)}</b><span>${esc(p.dono||'dono não informado')}${p.n>1?' · '+p.n+' puxadas':''}</span></td>
     <td class="hide-s cat-td"><span class="cat">${esc(p.categoria)}</span></td>
-    <td class="n c-cv"><div class="cv"><div class="bar"><i style="width:${(CV(p)/mx*100).toFixed(1)}%"></i></div><span class="big">${f1(CV(p))}<small>cv</small></span></div></td>
+    <td class="n c-cv"><div class="cv"><div class="bar"><i style="width:${(CV(p)/mx*100).toFixed(1)}%"></i></div><span class="big">${f1(CV(p))}<small>wHP</small></span></div></td>
     <td class="n num kg">${f1(KG(p))} kgfm</td>
     <td class="n num hide-s">${f0(p.rpm_cv)} / ${f0(p.rpm_kgfm)}</td>
     <td class="dt hide-s">${esc((p.data_teste||'').split(' - ')[0])}</td></tr>`+(o?det(p):'')}).join('');
@@ -141,19 +143,19 @@ function render(){
   if(st.aberto!=null){const s=document.querySelector('#tb svg');if(s){const p=L.find(x=>x.id===st.aberto);curva(s,p)}}
 }
 function det(p){const outras=p.todas.filter(x=>x.id!==p.id).sort((a,b)=>dataNum(b.data_teste)-dataNum(a.data_teste));
-  return`<tr class="det"><td colspan="7"><div class="dg"><div><div class="lg"><span><i></i>Potência (cv)</span><span><i class="d"></i>Torque (kgfm)</span></div><div class="fig"><svg role="img" aria-label="Curva de potência e torque"></svg></div></div>
+  return`<tr class="det"><td colspan="7"><div class="dg"><div><div class="lg"><span><i></i>Potência (wHP)</span><span><i class="d"></i>Torque (kgfm)</span></div><div class="fig"><svg role="img" aria-label="Curva de potência e torque"></svg></div></div>
   <div class="facts">
-   <div><span>Pico de potência</span><b>${f1(CV(p))} cv</b> a ${f0(p.rpm_cv)} rpm</div>
+   <div><span>Pico de potência</span><b>${f1(CV(p))} wHP</b> a ${f0(p.rpm_cv)} rpm</div>
    <div><span>Pico de torque</span><b>${f1(KG(p))} kgfm</b> a ${f0(p.rpm_kgfm)} rpm</div>
    <div><span>Faixa útil (torque ≥ 90%)</span><b>${f0(p.faixa_util)} rpm</b></div>
    <div><span>Velocidade no rolo</span><b>${f0(p.vmax_kmh)} km/h</b></div>
    <div><span>Condições do ar</span><b>${f0(p.kpa)} kPa · ${f1(p.temp)} °C · ${f0(p.umidade)}%</b></div>
-   <div><span>${p.cilindrada?'Potência por litro':'Puxada em'}</span><b>${p.cilindrada?f0(CV(p)/p.cilindrada)+' cv/L':esc(p.data_teste)}</b></div>
+   <div><span>${p.cilindrada?'Potência por litro':'Puxada em'}</span><b>${p.cilindrada?f0(CV(p)/p.cilindrada)+' wHP/L':esc(p.data_teste)}</b></div>
    ${p.trecho?`<div><span>Tempo da puxada no rolo</span><b>${f1(p.trecho.tempo_s)} s</b> de ${f0(p.trecho.kmh_ini)} a ${f0(p.trecho.kmh_fim)} km/h</div>
    <div><span>Força máxima no rolo</span><b>${f0(p.trecho.forca_max_kgf)} kgf</b></div>`:''}
    ${p.relacao?`<div class="hist">Relação RPM × velocidade usada: ${f1(p.relacao)}. O dyno calcula o rpm (e o torque) com ela; a potência não depende dela.</div>`:''}
    ${(p.avisos||[]).length?`<div class="hist aviso">⚠ ${p.avisos.map(esc).join(' · ')}</div>`:''}
-   ${outras.length?`<div class="hist">Outras puxadas deste carro: ${outras.map(x=>`${esc((x.data_teste||'').split(' - ')[0])} — ${f1(CV(x))} cv`).join(' · ')}</div>`:''}
+   ${outras.length?`<div class="hist">Outras puxadas deste carro: ${outras.map(x=>`${esc((x.data_teste||'').split(' - ')[0])} — ${f1(CV(x))} wHP`).join(' · ')}</div>`:''}
   </div></div></td></tr>`}
 function curva(s,p){const W=s.clientWidth,H=s.clientHeight;if(!W||!p||!p.curva.length)return;const k=K(p),c=p.curva;
   const x0=Math.floor(c[0][0]/250)*250,x1=Math.ceil(c[c.length-1][0]/250)*250;
@@ -170,7 +172,7 @@ function curva(s,p){const W=s.clientWidth,H=s.clientHeight;if(!W||!p||!p.curva.l
    `<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--ink)"/><line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="var(--ink)"/><line x1="${R}" x2="${R}" y1="${T}" y2="${B}" stroke="var(--ink)"/>`+
    `<path d="${ln(2,Yk)}" fill="none" stroke="var(--acc)" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
    `<path d="${ln(1,Yc)}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
-   dot(c[ic][0],Yc(pc))+dot(c[ik][0],Yk(pk))+`<text x="${X(c[ic][0]).toFixed(1)}" y="${(Yc(pc)-9).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);font-weight:700">${f1(pc)} cv</text><text x="${X(c[ik][0]).toFixed(1)}" y="${(Yk(pk)-9).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);opacity:.8;font-weight:700">${f1(pk)} kgfm</text>`+
+   dot(c[ic][0],Yc(pc))+dot(c[ik][0],Yk(pk))+`<text x="${X(c[ic][0]).toFixed(1)}" y="${(Yc(pc)-9).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);font-weight:700">${f1(pc)} wHP</text><text x="${X(c[ik][0]).toFixed(1)}" y="${(Yk(pk)-9).toFixed(1)}" text-anchor="middle" style="fill:var(--acc);opacity:.8;font-weight:700">${f1(pk)} kgfm</text>`+
    `<g class="cur" visibility="hidden"><line y1="${T}" y2="${B}" stroke="var(--ink)" stroke-width="1"/><circle r="3.5" fill="var(--acc)"/><circle r="3.5" fill="var(--acc)" fill-opacity=".5"/><text class="t1" y="${T+14}"></text><text class="t2" y="${T+30}"></text><text class="t3" y="${T+46}"></text></g>`+
    `<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="transparent" style="cursor:crosshair"/>`;
   const g=s.querySelector('.cur'),[cl,cc,ck]=g.children,t=[...g.querySelectorAll('text')];
@@ -178,7 +180,7 @@ function curva(s,p){const W=s.clientWidth,H=s.clientHeight;if(!W||!p||!p.curva.l
     let q=c[0];for(const z of c)if(Math.abs(z[0]-xr)<Math.abs(q[0]-xr))q=z;
     const x=X(q[0]),esq=x>(L+R)/2;g.setAttribute('visibility','visible');
     cl.setAttribute('x1',x);cl.setAttribute('x2',x);cc.setAttribute('cx',x);cc.setAttribute('cy',Yc(q[1]*k));ck.setAttribute('cx',x);ck.setAttribute('cy',Yk(q[2]*k));
-    [f0(q[0])+' rpm',f1(q[1]*k)+' cv',f1(q[2]*k)+' kgfm'].forEach((v,n)=>{t[n].textContent=v;t[n].setAttribute('x',esq?x-8:x+8);t[n].setAttribute('text-anchor',esq?'end':'start');t[n].style.fill=n?'var(--ink)':'var(--mut)';t[n].style.fontWeight=n?'700':'400'})};
+    [f0(q[0])+' rpm',f1(q[1]*k)+' wHP',f1(q[2]*k)+' kgfm'].forEach((v,n)=>{t[n].textContent=v;t[n].setAttribute('x',esq?x-8:x+8);t[n].setAttribute('text-anchor',esq?'end':'start');t[n].style.fill=n?'var(--ink)':'var(--mut)';t[n].style.fontWeight=n?'700':'400'})};
   const rc=s.lastElementChild;rc.addEventListener('pointermove',mover);rc.addEventListener('pointerdown',mover);rc.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')g.setAttribute('visibility','hidden')})}
 function abrir(id){st.aberto=st.aberto===id?null:id;render()}
 $('tb').addEventListener('click',e=>{const r=e.target.closest('tr.r');if(r)abrir(+r.dataset.id)});
@@ -187,7 +189,7 @@ $('q').addEventListener('input',e=>{st.q=e.target.value;render()});
 let larg=0;const ro=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w===larg)return;larg=w;if(st.aberto!=null)render()});ro.observe($('tb'));
 async function carregar(){
   try{const r=await fetch('dados/ranking.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();
-    dados=j.puxadas;$('ttl').textContent=j.nome||'Ranking Dyno';document.title=j.nome||'Ranking Dyno';
+    dados=j.puxadas.map(p=>({...p,cv:p.cv*HP,curva:(p.curva||[]).map(q=>[q[0],q[1]*HP,q[2]])}));$('ttl').textContent=j.nome||'Ranking Dyno';document.title=j.nome||'Ranking Dyno';
     const ult=[...dados].sort((a,b)=>dataNum(b.data_teste)-dataNum(a.data_teste))[0];
     $('meta').innerHTML=`<b>${new Set(dados.map(chave)).size}</b> carros · <b>${dados.length}</b> puxadas`+(ult?`<br>Última: ${esc(ult.carro)}, ${esc(ult.data_teste)}`:'');
     render()}
